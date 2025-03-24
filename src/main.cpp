@@ -6,6 +6,7 @@
 
 namespace fs = std::filesystem;
 
+// Scan for ROM files in the games directory
 std::vector<std::string> scanForRoms(const fs::path& gamesDir) {
     std::vector<std::string> roms;
     
@@ -24,20 +25,23 @@ std::vector<std::string> scanForRoms(const fs::path& gamesDir) {
 }
 
 int main() {
+    // UI
     UI ui;
     if (!ui.init()) {
         std::cerr << "Failed to initialize UI" << std::endl;
         return 1;
     }
 
+    // Initialize emulator launcher
     EmulatorLauncher emulator;
-    if (!emulator.init("nestopia")) {  // Assuming nestopia is in PATH
+    if (!emulator.init("nestopia")) {
         ui.showError("Failed to initialize emulator: " + emulator.getLastError());
         return 1;
     }
 
+    // Find path to the games directory
     fs::path exePath = fs::current_path();
-    fs::path projectRoot = exePath.parent_path(); // Go up from build directory
+    fs::path projectRoot = exePath.parent_path();
     fs::path gamesDir = projectRoot / "games";
     auto roms = scanForRoms(gamesDir);
 
@@ -45,3 +49,24 @@ int main() {
         ui.showError("No ROM files found in games directory. Please add some .nes files.");
         return 1;
     }
+
+    while (true) {
+        // Display game list and get selection
+        int selection = ui.displayGameList(roms);
+        
+        // -1 indicates exit
+        if (selection == -1) {
+            break;
+        }
+
+        // Launch selected game
+        fs::path romPath = gamesDir / roms[selection];
+        if (!emulator.launchGame(romPath)) {
+            ui.showError("Failed to launch game: " + emulator.getLastError());
+            continue;
+        }
+    }
+    
+    ui.cleanup();
+    return 0;
+}
