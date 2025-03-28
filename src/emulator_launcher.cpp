@@ -1,31 +1,33 @@
 /**
  * @file emulator_launcher.cpp
- * @brief Implementation of the EmulatorLauncher class for managing retro game emulation
- * 
- * This file contains the implementation of methods for launching and managing
- * emulator processes with proper platform-specific considerations and error handling.
+ * Implements functionality for launching and managing an external game emulator.
  */
 
 #include "emulator_launcher.h"
 #include <stdexcept>
 #include <cstdlib>
 
-// Initialize with emulator not ready for use
+/**
+ * Constructor initializes the emulator launcher with uninitialized state
+ */
 EmulatorLauncher::EmulatorLauncher() : initialized(false) {}
 
-// Virtual destructor to allow for proper cleanup in derived classes
+/**
+ * Destructor - no special cleanup needed
+ */
 EmulatorLauncher::~EmulatorLauncher() {}
 
+/**
+ * Initializes the emulator with the specified path
+ * @param path Path to the emulator executable
+ * @return true if initialization successful, false otherwise
+ */
 bool EmulatorLauncher::init(const std::string& path) {
-    // Store the provided emulator path
+    // Check if emulator exists in PATH or use provided path
     emulatorPath = path;
     
-    // Basic validation of emulator path
-    // Note: In a production environment, additional validation would be performed:
-    // - Check if file exists
-    // - Verify file is an executable
-    // - Validate emulator compatibility
-    // - Check file permissions
+    // Basic validation - in a real implementation, we would verify the emulator
+    // exists and is executable
     if (emulatorPath.empty()) {
         setError("No emulator path specified");
         return false;
@@ -35,21 +37,22 @@ bool EmulatorLauncher::init(const std::string& path) {
     return true;
 }
 
+/**
+ * Launches a game ROM using the initialized emulator
+ * @param romPath Path to the ROM file to launch
+ * @return true if game launched successfully, false otherwise
+ */
 bool EmulatorLauncher::launchGame(const std::filesystem::path& romPath) {
-    // Ensure emulator is properly initialized before launching
     if (!initialized) {
         setError("Emulator not initialized");
         return false;
     }
     
-    // Validate the ROM file before attempting to launch
     if (!validateRom(romPath)) {
-        return false;  // validateRom() will set appropriate error message
+        return false;
     }
     
-    // Construct platform-specific command to launch emulator
-    // Windows: Uses 'start' command to launch in a new window
-    // Unix: Appends '&' to run in background
+    // Construct command to launch emulator with ROM
     std::string command;
     #ifdef _WIN32
         command = "start \"\" \"" + emulatorPath + "\" \"" + romPath.string() + "\"";
@@ -57,7 +60,7 @@ bool EmulatorLauncher::launchGame(const std::filesystem::path& romPath) {
         command = "\"" + emulatorPath + "\" \"" + romPath.string() + "\" &";
     #endif
     
-    // Launch the emulator process and check for successful execution
+    // Launch the emulator
     int result = std::system(command.c_str());
     if (result != 0) {
         setError("Failed to launch emulator");
@@ -67,18 +70,18 @@ bool EmulatorLauncher::launchGame(const std::filesystem::path& romPath) {
     return true;
 }
 
+/**
+ * Validates if the ROM file exists and has the correct file extension (.nes)
+ * @param romPath Path to the ROM file to validate
+ * @return true if ROM is valid, false otherwise
+ */
 bool EmulatorLauncher::validateRom(const std::filesystem::path& romPath) {
-    // Verify ROM file exists on the filesystem
     if (!std::filesystem::exists(romPath)) {
         setError("ROM file does not exist: " + romPath.string());
         return false;
     }
     
-    // Validate ROM file extension (currently only supports .nes files)
-    // Note: In a production environment, additional validation would be performed:
-    // - Check file integrity
-    // - Verify ROM header
-    // - Validate file size
+    // Check file extension
     if (romPath.extension() != ".nes") {
         setError("Invalid ROM file type: " + romPath.string());
         return false;
@@ -88,16 +91,16 @@ bool EmulatorLauncher::validateRom(const std::filesystem::path& romPath) {
 }
 
 /**
- * @brief Returns the most recent error message
- * This method is thread-safe as it only returns a copy of the error string
+ * Retrieves the last error message if any operation failed
+ * @return String containing the last error message
  */
 std::string EmulatorLauncher::getLastError() const {
     return lastError;
 }
 
 /**
- * @brief Updates the last error message
- * This method should be called whenever an error condition is encountered
+ * Sets the error message when an operation fails
+ * @param error Error message to store
  */
 void EmulatorLauncher::setError(const std::string& error) {
     lastError = error;

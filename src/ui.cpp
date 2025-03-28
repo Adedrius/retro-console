@@ -1,8 +1,7 @@
-/*
- * UI.cpp
- * This file implements the user interface for the retro gaming console.
- * It provides functionality for displaying game lists, handling user input,
- * and managing the console display.
+/**
+ * @file ui.cpp
+ * Implements a simple console-based user interface for the retro game emulator launcher.
+ * Handles game list display, user input, and error messages.
  */
 
 #include "ui.h"
@@ -10,11 +9,13 @@
 #include <limits>
 #include <cstdlib>
 
-// Initialize UI with initialized flag set to false
+/**
+ * Constructor initializes UI system in uninitialized state
+ */
 UI::UI() : initialized(false) {}
 
 /**
- * Destructor that ensures cleanup is performed when UI object is destroyed
+ * Destructor ensures cleanup is performed
  */
 UI::~UI() {
     cleanup();
@@ -22,7 +23,7 @@ UI::~UI() {
 
 /**
  * Initializes the UI system
- * @return true if initialization was successful
+ * @return true if initialization successful
  */
 bool UI::init() {
     initialized = true;
@@ -30,8 +31,7 @@ bool UI::init() {
 }
 
 /**
- * Cleans up any resources used by the UI system
- * Sets initialized flag to false to prevent further UI operations
+ * Cleans up UI resources
  */
 void UI::cleanup() {
     initialized = false;
@@ -39,11 +39,10 @@ void UI::cleanup() {
 
 /**
  * Displays the list of available games and handles user selection
- * @param games Vector containing names of available games
- * @return Selected game index (0-based), or -1 if user chooses to exit or error occurs
+ * @param games Vector of game filenames to display
+ * @return Selected game index or -1 for exit
  */
 int UI::displayGameList(const std::vector<std::string>& games) {
-    // Return -1 if UI is not initialized or no games are available
     if (!initialized || games.empty()) {
         return -1;
     }
@@ -72,8 +71,8 @@ int UI::displayGameList(const std::vector<std::string>& games) {
 }
 
 /**
- * Displays an error message to the user and waits for acknowledgment
- * @param message The error message to display
+ * Displays an error message and waits for user acknowledgment
+ * @param message Error message to display
  */
 void UI::showError(const std::string& message) {
     std::cerr << "\nError: " << message << std::endl;
@@ -82,10 +81,10 @@ void UI::showError(const std::string& message) {
 }
 
 /**
- * Gets and validates numeric input from the user within a specified range
+ * Gets validated numeric input from the user within specified range
  * @param min Minimum acceptable value
  * @param max Maximum acceptable value
- * @return Valid numeric input within the specified range
+ * @return User's validated input
  */
 int UI::getNumericInput(int min, int max) {
     int choice;
@@ -104,8 +103,8 @@ int UI::getNumericInput(int min, int max) {
 }
 
 /**
- * Clears the console screen using platform-specific commands
- * Uses 'cls' for Windows and 'clear' for Unix-based systems
+ * Clears the console screen in a platform-independent way
+ * Uses 'cls' for Windows and 'clear' for Unix-like systems
  */
 void UI::clearScreen() {
     #ifdef _WIN32
