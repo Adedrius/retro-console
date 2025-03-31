@@ -10,6 +10,7 @@
  #include <cstdlib>
  #include "sdl_ui.h"
  #include "emulator_launcher.h"
+ #include "save_manager.h"
  
  namespace fs = std::filesystem;
  
@@ -66,6 +67,10 @@
          ui.showError("Failed to initialize emulator: " + emulator.getLastError());
          return 1;
      }
+
+     // Ensure save directories exist
+     fs::create_directories("saves");
+     fs::create_directories("cloud_saves");
  
      // Determine the games directory path relative to the executable
      // Structure: project_root/
@@ -98,6 +103,15 @@
              ui.showError("Failed to launch game: " + emulator.getLastError());
              continue;
          }
+
+         // Cloud Save Sync after game exits
+         SaveManager saveManager;
+         std::string romName = romPath.stem().string(); // Remove .nes extension
+         std::cout << "Syncing save data for \"" << romName << "\"...\n";
+         if (!saveManager.syncGameSave(romName)) {
+             std::cout << "Save could not be synced.\n";
+         }
+
      }
  
      ui.cleanup();
