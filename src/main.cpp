@@ -1,7 +1,8 @@
 /**
  * @file main.cpp
- * Main entry point for the retro game emulator launcher application.
+ * @brief Main entry point for the retro game emulator launcher application.
  * Handles ROM file scanning, UI initialization, and game launching.
+ * @author Jagjot
  */
 
 #include <iostream>
@@ -13,7 +14,7 @@
 namespace fs = std::filesystem;
 
 /**
- * Scans the specified directory for .nes ROM files
+ * @brief Scans the specified directory for .nes ROM files
  * Creates the games directory if it doesn't exist
  * @param gamesDir Path to the directory containing ROM files
  * @return Vector of ROM filenames found in the directory
@@ -36,7 +37,7 @@ std::vector<std::string> scanForRoms(const fs::path& gamesDir) {
 }
 
 /**
- * Main program entry point
+ * @brief Main program entry point
  * Initializes the UI and emulator, scans for ROMs,
  * and runs the main game selection loop
  */

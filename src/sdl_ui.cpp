@@ -1,3 +1,9 @@
+/**
+ * @file sdl_ui.h
+ * @brief Implementation of the SDLUI class for rendering a game launcher UI using SDL.
+ * @author Talha and Waleed
+ */
+
 #include "sdl_ui.h"
 #include <algorithm>
 #include <filesystem>
@@ -7,6 +13,9 @@
 
 namespace fs = std::filesystem;
 
+/**
+ * @brief Constructs an SDLUI object and initializes colors.
+ */
 SDLUI::SDLUI() : window(nullptr), renderer(nullptr), font(nullptr), initialized(false),
                  selectedIndex(0), gameSelected(false), igdbInitialized(false) {
     // Initialize colors
@@ -16,11 +25,17 @@ SDLUI::SDLUI() : window(nullptr), renderer(nullptr), font(nullptr), initialized(
     errorColor = {255, 0, 0, 255};          // Red
     linkColor = {0, 120, 215, 255};         // Blue for links
 }
-
+/**
+ * @brief Destroys the SDLUI object and cleans up resources.
+ */
 SDLUI::~SDLUI() {
     cleanup();
 }
 
+/**
+ * @brief Initializes SDL, SDL_ttf, and SDL_image for rendering.
+ * @return True if initialization succeeds, false otherwise.
+ */
 bool SDLUI::init() {
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
         std::cerr << "SDL could not initialize! SDL_Error: " << SDL_GetError() << std::endl;
@@ -67,6 +82,12 @@ bool SDLUI::init() {
     return true;
 }
 
+/**
+ * @brief Initializes the IGDB client for retrieving game metadata.
+ * @param client_id The client ID for IGDB API authentication.
+ * @param client_secret The client secret for IGDB API authentication.
+ * @return Always returns true (functionality is optional).
+ */
 bool SDLUI::initIGDB(const std::string& client_id, const std::string& client_secret) {
     igdbInitialized = igdbClient.init(client_id, client_secret);
     if (!igdbInitialized) {
@@ -75,6 +96,11 @@ bool SDLUI::initIGDB(const std::string& client_id, const std::string& client_sec
     return true; // Always return true as this is optional functionality
 }
 
+/**
+ * @brief Loads an image file into an SDL texture.
+ * @param path The file path of the image.
+ * @return The loaded SDL_Texture or nullptr if loading fails.
+ */
 SDL_Texture* SDLUI::loadTextureFromFile(const std::string& path) {
     // First try to load the image from the specified path
     SDL_Surface* surface = IMG_Load(path.c_str());
@@ -100,6 +126,10 @@ SDL_Texture* SDLUI::loadTextureFromFile(const std::string& path) {
     return texture;
 }
 
+/**
+ * @brief Loads metadata for a list of games.
+ * @param games A vector containing game filenames.
+ */
 void SDLUI::loadGameMetadata(const std::vector<std::string>& games) {
     std::cout << "Loading metadata for " << games.size() << " games..." << std::endl;
     gameList.clear();
@@ -125,6 +155,13 @@ void SDLUI::loadGameMetadata(const std::vector<std::string>& games) {
     std::cout << "Finished loading metadata for " << gameList.size() << " games" << std::endl;
 }
 
+/**
+ * @brief Renders text onto the screen at a specified position.
+ * @param text The text string to render.
+ * @param x The x-coordinate for rendering.
+ * @param y The y-coordinate for rendering.
+ * @param color The SDL_Color to use for text rendering.
+ */
 void SDLUI::renderText(const std::string& text, int x, int y, const SDL_Color& color) {
     if (!font) return;
 
@@ -148,6 +185,12 @@ void SDLUI::renderText(const std::string& text, int x, int y, const SDL_Color& c
     SDL_DestroyTexture(texture);
 }
 
+/**
+ * @brief Renders wrapped text within a specified boundary.
+ * @param text The text string to render.
+ * @param bounds The SDL_Rect specifying the text boundaries.
+ * @param color The SDL_Color to use for text rendering.
+ */
 void SDLUI::renderWrappedText(const std::string& text, const SDL_Rect& bounds, const SDL_Color& color) {
     if (text.empty()) {
         return;
@@ -228,6 +271,9 @@ void SDLUI::renderWrappedText(const std::string& text, const SDL_Rect& bounds, c
     }
 }
 
+/**
+ * @brief Renders the list of available games on the screen.
+ */
 void SDLUI::renderGameList() {
     // Clear screen
     SDL_SetRenderDrawColor(renderer, backgroundColor.r, backgroundColor.g, backgroundColor.b, backgroundColor.a);
@@ -313,6 +359,9 @@ void SDLUI::renderGameList() {
     SDL_RenderPresent(renderer);
 }
 
+/**
+ * @brief Handles user input, such as keyboard and mouse events.
+ */
 void SDLUI::handleInput() {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -430,6 +479,12 @@ void SDLUI::handleInput() {
     }
 }
 
+/**
+ * @brief Displays the game list and handles user interaction.
+ * @param games A vector containing game filenames.
+ * @return The index of the selected game, or -1 if the user exits.
+ */
+
 int SDLUI::displayGameList(const std::vector<std::string>& games) {
     loadGameMetadata(games);
     gameSelected = false;  // Reset selection flag
@@ -449,6 +504,11 @@ int SDLUI::displayGameList(const std::vector<std::string>& games) {
         SDL_Delay(16);  // Cap at ~60 FPS
     }
 }
+
+/**
+ * @brief Displays an error message on the screen.
+ * @param message The error message to display.
+ */
 
 void SDLUI::showError(const std::string& message) {
     // Clear screen
@@ -474,7 +534,9 @@ void SDLUI::showError(const std::string& message) {
         SDL_Delay(16);
     }
 }
-
+/**
+ * @brief Cleans up SDL resources before exiting.
+ */
 void SDLUI::cleanup() {
     if (font) {
         TTF_CloseFont(font);

@@ -1,3 +1,9 @@
+/**
+ * @file sdl_ui.h
+ * @brief Implementation of the SDLUI class for rendering a game launcher UI using SDL.
+ * @author Talha and Waleed
+ */
+
 #pragma once
 #include <SDL.h>
 #include <SDL_ttf.h>
