@@ -21,7 +21,7 @@ namespace fs = std::filesystem;
  * 
  * Initializes the CURL session.
  */
-IGDBClient::IGDBClient() : curl(nullptr) {
+IGDBClient::IGDBClient() : curl(nullptr), client_id(""), client_secret("") {
     curl = curl_easy_init();
 }
 
@@ -65,8 +65,14 @@ bool IGDBClient::init(const std::string& client_id, const std::string& client_se
         return false;
     }
 
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 10L);
-    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 5L);
+    this->client_id = client_id;
+    this->client_secret = client_secret;
+
+    // Increase timeouts for better reliability
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 10L);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
 
     try {
         if (!fs::exists("images")) {
@@ -87,11 +93,18 @@ bool IGDBClient::init(const std::string& client_id, const std::string& client_se
 bool IGDBClient::authenticate() {
     std::cout << "Authenticating with IGDB..." << std::endl;
     
+    // Reset all options before authentication
+    curl_easy_reset(curl);
+    
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 10L);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
     
     std::string auth_url = "https://id.twitch.tv/oauth2/token";
-    std::string post_data = "client_id=your_client_id&client_secret=your_client_secret&grant_type=client_credentials";
+    std::string post_data = "client_id=" + client_id + "&client_secret=" + client_secret + "&grant_type=client_credentials";
 
     std::string response;
     curl_easy_setopt(curl, CURLOPT_URL, auth_url.c_str());
@@ -148,9 +161,19 @@ std::string IGDBClient::makeIGDBRequest(const std::string& endpoint, const std::
     std::string url = "https://api.igdb.com/v4/" + endpoint;
     std::string response;
     
+    // Reset all options before making request
+    curl_easy_reset(curl);
+    
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
+    curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 10L);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 10L);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
+    
     struct curl_slist* headers = nullptr;
     headers = curl_slist_append(headers, ("Authorization: Bearer " + access_token).c_str());
-    headers = curl_slist_append(headers, "Client-ID: your_client_id");
+    headers = curl_slist_append(headers, ("Client-ID: " + client_id).c_str());
     headers = curl_slist_append(headers, "Content-Type: text/plain");
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
@@ -169,6 +192,7 @@ std::string IGDBClient::makeIGDBRequest(const std::string& endpoint, const std::
 
     return response;
 }
+
 /**
  * @brief Downloads game cover image
  * 

@@ -26,6 +26,8 @@ public:
 private:
     CURL* curl;
     std::string access_token;
+    std::string client_id;
+    std::string client_secret;
     static size_t WriteCallback(void* contents, size_t size, size_t nmemb, void* userp);
     std::string makeIGDBRequest(const std::string& endpoint, const std::string& query);
     bool authenticate();
