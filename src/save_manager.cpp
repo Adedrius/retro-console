@@ -54,12 +54,17 @@ void SaveManager::handleSaveConflict(const std::string& romName) {
     auto localTime = fs::last_write_time(localPath);
     auto cloudTime = fs::last_write_time(cloudPath);
 
-    std::time_t local = decltype(localTime)::clock::to_time_t(localTime);
-    std::time_t cloud = decltype(cloudTime)::clock::to_time_t(cloudTime);
+    // Convert file_time_type to duration since epoch
+    auto localDuration = localTime.time_since_epoch();
+    auto cloudDuration = cloudTime.time_since_epoch();
+
+    // Convert to seconds for display
+    auto localSeconds = std::chrono::duration_cast<std::chrono::seconds>(localDuration).count();
+    auto cloudSeconds = std::chrono::duration_cast<std::chrono::seconds>(cloudDuration).count();
 
     std::cout << "\nSave conflict detected!\n";
-    std::cout << "1. Keep Local Save (" << std::ctime(&local);
-    std::cout << "2. Use Cloud Save (" << std::ctime(&cloud);
+    std::cout << "1. Keep Local Save (Modified " << localSeconds << " seconds since epoch)\n";
+    std::cout << "2. Use Cloud Save (Modified " << cloudSeconds << " seconds since epoch)\n";
     std::cout << "Choose an option: ";
 
     int choice;
