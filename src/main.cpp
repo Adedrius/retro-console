@@ -73,9 +73,7 @@
      // Structure: project_root/
      //           ├── build/     (executable location)
      //           └── games/     (ROM files location)
-     fs::path exePath = fs::current_path();
-     fs::path projectRoot = exePath.parent_path(); // Go up from build directory
-     fs::path gamesDir = projectRoot / "games";
+     fs::path gamesDir = fs::current_path() / "games";
      auto roms = scanForRoms(gamesDir);
  
      // Check if any ROM files were found
